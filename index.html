@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Registration | Registration</title>
+    <!-- Fonts: Cinzel for headers, Montserrat for text -->
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            /* Palette derived from the fireworks image */
+            --gold-light: #fbeea6;
+            --gold-main: #d4af37;
+            --gold-dark: #8a6e2f;
+            --text-white: #ffffff;
+            --text-gray: #a0a0a0;
+            --glass-bg: rgba(10, 10, 10, 0.85); /* Dark Glass */
+            --border-gold: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-white);
+            
+            /* --- THE BACKGROUND IMAGE SETUP --- */
+            background: 
+                /* 1. Dark Overlay Gradient (Top to Bottom) to ensure text readability */
+                linear-gradient(to bottom, rgba(0,0,0,0.6), rgba(0,0,0,0.9)),
+                /* 2. The Fireworks Image */
+                url('https://images.unsplash.com/photo-1729237261091-bae8eba0c60c?q=80&w=1740&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D');
+            
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Makes image stay still when scrolling (Parallax) */
+        }
+
+        /* --- Glassmorphism Container --- */
+        .container {
+            width: 950px;
+            min-height: 600px;
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr; /* Left side slightly wider */
+            
+            /* The "Frosted Glass" Effect */
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px); /* Blurs the fireworks behind the box */
+            -webkit-backdrop-filter: blur(20px);
+            
+            border: var(--border-gold);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.7); /* Deep shadow for depth */
+            position: relative;
+        }
+
+        /* Decorative Gold Top Line */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+        }
+
+        /* --- Left Side: The Form --- */
+        .form-section {
+            padding: 3.5rem;
+            border-right: var(--border-gold);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.8rem;
+            color: var(--gold-main);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(212, 175, 55, 0.2);
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 0.85rem;
+            color: var(--text-gray);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 3rem;
+        }
+
+        /* Input Styling */
+        .input-group { position: relative; margin-bottom: 2.5rem; }
+
+        input, select {
+            width: 100%;
+            background: transparent;
+            border: none;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding: 12px 0;
+            color: white;
+            font-family: 'Montserrat', sans-serif;
+            font-size: 1.1rem;
+            outline: none;
+            transition: 0.3s;
+            border-radius: 0;
+        }
+
+        select {
+            cursor: pointer;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        option { background: #111; color: white; }
+
+        /* Floating Label Logic */
+        label {
+            position: absolute;
+            top: 12px; left: 0;
+            color: var(--text-gray);
+            font-size: 0.9rem;
+            transition: 0.3s ease all;
+            pointer-events: none;
+        }
+
+        input:focus ~ label, input:valid ~ label, 
+        select:focus ~ label, select:valid ~ label {
+            top: -20px;
+            font-size: 0.7rem;
+            color: var(--gold-main);
+            letter-spacing: 1px;
+        }
+
+        /* Specific fix for Dropdown Label visibility */
+        .label-fixed {
+            top: -20px !important;
+            font-size: 0.7rem !important;
+            color: var(--gold-main) !important;
+            letter-spacing: 1px;
+        }
+
+        input:focus, select:focus {
+            border-bottom: 1px solid var(--gold-main);
+            box-shadow: 0 10px 10px -10px rgba(212, 175, 55, 0.1); 
+        }
+
+        /* Gold Button */
+        .btn-gold {
+            margin-top: 1rem;
+            width: 100%;
+            padding: 1.2rem;
+            background: linear-gradient(45deg, var(--gold-dark), var(--gold-main));
+            color: #000;
+            border: none;
+            font-family: 'Cinzel', serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .btn-gold:hover {
+            transform: translateY(-2px);
+            background: linear-gradient(45deg, var(--gold-main), var(--gold-light));
+            box-shadow: 0 10px 25px rgba(212, 175, 55, 0.4); /* Glow effect matching fireworks */
+        }
+
+        /* --- Right Side: Display --- */
+        .display-section {
+            padding: 2rem;
+            background: rgba(0,0,0,0.2);
+            overflow-y: auto;
+            max-height: 650px;
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            font-family: 'Cinzel', serif;
+            color: var(--text-gray);
+        }
+
+        /* Cards */
+        .ticket-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .ticket-card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--gold-main);
+            transform: scale(1.02);
+        }
+
+        .info h3 { font-family: 'Cinzel', serif; font-size: 1rem; color: white; margin-bottom: 4px; }
+        .info p { font-size: 0.8rem; color: #888; }
+        .info .badge { 
+            font-size: 0.65rem; color: var(--gold-main); text-transform: uppercase; 
+            letter-spacing: 1px; border: 1px solid var(--gold-main); 
+            padding: 2px 6px; margin-top: 8px; display: inline-block;
+        }
+
+        .delete-btn {
+            color: #444;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .delete-btn:hover { color: #ff4444; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 5px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.3); }
+        ::-webkit-scrollbar-thumb { background: #333; }
+        
+        /* Mobile */
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; width: 95%; height: auto; }
+            .form-section { padding: 2rem; border-right: none; border-bottom: var(--border-gold); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- FORM -->
+        <div class="form-section">
+            <div>
+                <h1>The Gala</h1>
+                <p class="subtitle">New Year's Eve Exclusive</p>
+            </div>
+
+            <form id="galaForm">
+                <div class="input-group">
+                    <input type="text" id="name" required autocomplete="off">
+                    <label>Guest Name</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="email" id="email" required autocomplete="off">
+                    <label>Email Address</label>
+                </div>
+
+                <div class="input-group">
+                    <select id="tier" required>
+                        <option value="" disabled selected>Select Tier...</option>
+                        <option value="Standard">Standard Admission</option>
+                        <option value="VIP">VIP Gold Access</option>
+                        <option value="Backstage">Backstage Pass</option>
+                    </select>
+                    <!-- Fixed Label Position for Visibility -->
+                    <label class="label-fixed">Access Tier</label>
+                </div>
+
+                <button type="submit" class="btn-gold">Confirm Reservation</button>
+            </form>
+        </div>
+
+        <!-- LIST -->
+        <div class="display-section">
+            <div class="list-header">
+                <span>Guest List</span>
+                <span id="count" style="color: var(--gold-main)">0</span>
+            </div>
+            
+            <div id="guestList">
+                <!-- Data goes here -->
+            </div>
+        </div>
+    </div>
+
+<script>
+    const form = document.getElementById('galaForm');
+    const list = document.getElementById('guestList');
+    const countSpan = document.getElementById('count');
+    
+    let guests = JSON.parse(localStorage.getItem('galaData')) || [];
+    render();
+
+    form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const guest = {
+            id: Date.now(),
+            name: document.getElementById('name').value,
+            email: document.getElementById('email').value,
+            tier: document.getElementById('tier').value,
+            // Generate a random "Seat Number"
+            seat: 'TB-' + Math.floor(Math.random() * 100)
+        };
+
+        guests.unshift(guest);
+        save();
+        render();
+        form.reset();
+    });
+
+    function deleteGuest(id) {
+        guests = guests.filter(g => g.id !== id);
+        save();
+        render();
+    }
+
+    function save() {
+        localStorage.setItem('galaData', JSON.stringify(guests));
+    }
+
+    function render() {
+        list.innerHTML = '';
+        countSpan.innerText = guests.length;
+
+        if(guests.length === 0) {
+            list.innerHTML = '<div style="text-align:center; padding:2rem; color:grey; font-size:0.9rem">No reservations yet.</div>';
+            return;
+        }
+
+        guests.forEach(g => {
+            const el = document.createElement('div');
+            el.className = 'ticket-card';
+            el.innerHTML = `
+                <div class="info">
+                    <h3>${g.name}</h3>
+                    <p>${g.email}</p>
+                    <span class="badge">${g.tier}</span>
+                    <span style="font-size:0.65rem; color:#666; margin-left:10px">SEAT: ${g.seat}</span>
+                </div>
+                <i class="fas fa-times delete-btn" onclick="deleteGuest(${g.id})"></i>
+            `;
+            list.appendChild(el);
+        });
+    }
+</script>
+
+</body>
+</html>
